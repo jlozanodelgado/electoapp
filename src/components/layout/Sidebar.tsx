@@ -26,7 +26,7 @@ import {
 export const Sidebar: React.FC = () => {
   const { moduloActivo, setModuloActivo, puestos, testigos, votantes, partidos, candidatos } = useElectoralStore();
   const { actorRole, actorId, actors } = useElectoralStore();
-  const [collapsed, setCollapsed] = useState(true);
+  const [collapsed, setCollapsed] = useState(false);
 
   const isTestigo = actorRole === 'testigo';
   const isLider = actorRole === 'leader';

@@ -46,6 +46,7 @@ export const NewVoterModal: React.FC = () => {
     if (!nombre || !cedula) return;
 
     const finalLeaderId = actorRole === 'leader' ? actorId ?? undefined : leaderId;
+    if (actorRole !== 'leader' && !finalLeaderId) return;
 
     addVotante({
       puestoId,
@@ -191,6 +192,7 @@ export const NewVoterModal: React.FC = () => {
               <div>
                 <label className="text-slate-400 block mb-1 font-medium">Líder del Sistema (amarrar votante)</label>
                 <select
+                  required
                   value={leaderId || ''}
                   onChange={(e) => setLeaderId(e.target.value || undefined)}
                   className="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-slate-100 focus:outline-none focus:border-emerald-500"

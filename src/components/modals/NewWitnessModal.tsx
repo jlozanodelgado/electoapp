@@ -47,6 +47,7 @@ export const NewWitnessModal: React.FC = () => {
 
     const puesto = puestos.find(p => p.id === puestoId);
     const finalLeaderId = actorRole === 'leader' ? actorId ?? undefined : leaderId;
+    if (actorRole !== 'leader' && !finalLeaderId) return;
 
     addTestigo({
       puestoId,

@@ -26,7 +26,7 @@ import {
 import { CandidatoAvatar } from '../ui/CandidatoAvatar';
 
 export const CampaignCommandModule: React.FC = () => {
-  const [tab, setTab] = useState<'testigos' | 'crm'>('testigos');
+  const [tab, setTab] = useState<'testigos' | 'crm' | 'lideres'>('testigos');
   const [busqueda, setBusqueda] = useState('');
   const [filtroEstado, setFiltroEstado] = useState<string>('todos');
 
@@ -146,7 +146,7 @@ export const CampaignCommandModule: React.FC = () => {
               }`}
             >
               <ShieldCheck className="w-4 h-4" />
-              <span>Testigos Electorales ({testigos.length})</span>
+              <span>Testigos Electorales ({testigosConAcceso.length})</span>
             </button>
             <button
               onClick={() => { setTab('crm'); setFiltroEstado('todos'); }}
@@ -157,8 +157,21 @@ export const CampaignCommandModule: React.FC = () => {
               }`}
             >
               <Users className="w-4 h-4" />
-              <span>CRM Votantes ({votantes.length})</span>
+              <span>CRM Votantes ({votantesConAcceso.length})</span>
             </button>
+            {(isSupervisorCandidato || isSupervisorTotal) && (
+              <button
+                onClick={() => { setTab('lideres'); setFiltroEstado('todos'); }}
+                className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                  tab === 'lideres'
+                    ? 'bg-emerald-600 text-white shadow-md'
+                    : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                <Building className="w-4 h-4" />
+                <span>Líderes ({misLideres.length})</span>
+              </button>
+            )}
           </div>
 
           {/* Action button */}
@@ -580,6 +593,55 @@ export const CampaignCommandModule: React.FC = () => {
               </table>
             </div>
           </div>
+        </div>
+      )}
+
+      {tab === 'lideres' && (
+        <div className="space-y-4">
+          {misLideres.length === 0 ? (
+            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-8 text-center text-sm text-slate-400">
+              No tienes líderes asignados todavía. Cuando crees líderes bajo tu supervisión, aparecerán aquí con sus testigos y votantes.
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {misLideres.map(lider => {
+                const testigosLider = testigosConAcceso.filter(t => t.leaderId === lider.id);
+                const votantesLider = votantesConAcceso.filter(v => v.leaderId === lider.id);
+                const votaronLider = votantesLider.filter(v => v.yaVoto).length;
+                return (
+                  <div
+                    key={lider.id}
+                    className="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3 hover:border-emerald-500/40 transition-all"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <h3 className="text-sm font-bold text-white">{lider.nombre}</h3>
+                        <p className="text-[11px] text-slate-400">
+                          {lider.scopeLevel || 'Sin territorio'} {lider.scopeId ? `• ${lider.scopeId}` : ''}
+                        </p>
+                      </div>
+                      <Badge variant="blue">Líder</Badge>
+                    </div>
+
+                    <div className="grid grid-cols-3 gap-2 pt-2 border-t border-slate-800 text-center">
+                      <div className="bg-slate-950 rounded-lg p-2">
+                        <div className="text-base font-bold text-emerald-400">{testigosLider.length}</div>
+                        <div className="text-[10px] text-slate-400">Testigos</div>
+                      </div>
+                      <div className="bg-slate-950 rounded-lg p-2">
+                        <div className="text-base font-bold text-blue-400">{votantesLider.length}</div>
+                        <div className="text-[10px] text-slate-400">Votantes</div>
+                      </div>
+                      <div className="bg-slate-950 rounded-lg p-2">
+                        <div className="text-base font-bold text-amber-400">{votaronLider}</div>
+                        <div className="text-[10px] text-slate-400">Ya votaron</div>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
       )}
     </div>

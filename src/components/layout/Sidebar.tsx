@@ -121,6 +121,7 @@ export const Sidebar: React.FC = () => {
   } else if (isCandidateSupervisor) {
     navItems = allNavItems.filter(i => 
       i.id === 'mapa' || 
+      i.id === 'campana' ||
       i.id === 'candidatos' || 
       i.id === 'preparacion' || 
       i.id === 'testigo_mobile' || 

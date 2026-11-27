@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useElectoralStore } from '../../store/electoralStore';
+import { usePartyTheme } from '../../hooks/usePartyTheme';
 import { TerritorialSelector } from './TerritorialSelector';
 import { 
   ShieldAlert, 
@@ -24,6 +25,7 @@ export const Navbar: React.FC = () => {
 
   const [statusMenuOpen, setStatusMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+  const { accentColor, hasPartyTheme, partido, candidato } = usePartyTheme();
 
   const alertasNoResueltas = alertas.filter(a => !a.resuelta);
   const testigosConfirmados = testigos.filter(t => t.estado === 'confirmado').length;
@@ -44,23 +46,40 @@ export const Navbar: React.FC = () => {
 
   return (
     <header className="h-14 bg-slate-950/95 px-3 flex items-center justify-between gap-3 z-40 select-none">
-      {/* Brand & Territorial Selector */}
+      {/* Brand, Party Badge & Territorial Selector */}
       <div className="flex items-center gap-3 min-w-0">
         <div className="hidden sm:flex items-center gap-2 shrink-0">
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-emerald-600 via-teal-500 to-cyan-400 flex items-center justify-center shadow-md shadow-emerald-950/60 border border-emerald-400/40">
-            <Vote className="w-4 h-4 text-slate-950 font-black" />
+          <div
+            style={hasPartyTheme ? { background: accentColor, borderColor: accentColor } : undefined}
+            className={`w-8 h-8 rounded-lg flex items-center justify-center shadow-md border ${
+              hasPartyTheme
+                ? 'text-white'
+                : 'bg-gradient-to-tr from-emerald-600 via-teal-500 to-cyan-400 border-emerald-400/40 text-slate-950'
+            }`}
+          >
+            <Vote className="w-4 h-4 font-black" />
           </div>
           <div className="hidden lg:block">
             <div className="flex items-center gap-1">
               <span className="font-extrabold text-sm tracking-tight bg-gradient-to-r from-white via-slate-200 to-slate-400 bg-clip-text text-transparent">
-                ELECTO<span className="text-emerald-400">APP</span>
-              </span>
-              <span className="text-[9px] uppercase font-bold tracking-widest px-1 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 rounded">
-                PRO
+                ELECTO<span style={hasPartyTheme ? { color: accentColor } : undefined} className={hasPartyTheme ? '' : 'text-emerald-400'}>APP</span>
               </span>
             </div>
           </div>
         </div>
+
+        {hasPartyTheme && partido && candidato && (
+          <div
+            style={{ borderColor: `${accentColor}66`, backgroundColor: `${accentColor}1a` }}
+            className="hidden xl:flex items-center gap-2 px-2.5 py-1 rounded-full border text-xs shrink-0"
+          >
+            <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: accentColor }} />
+            <span className="font-semibold text-slate-100 truncate max-w-[220px]">
+              {partido.siglas || partido.nombre} · {candidato.nombre} {candidato.apellido ?? ''}
+              {candidato.numeroTarjeton ? ` (#${candidato.numeroTarjeton})` : ''}
+            </span>
+          </div>
+        )}
 
         <div className="hidden lg:block h-6 w-[1px] bg-slate-800" />
 

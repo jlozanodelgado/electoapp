@@ -1,5 +1,6 @@
 import React from 'react';
 import { useElectoralStore } from '../../store/electoralStore';
+import { usePartyTheme } from '../../hooks/usePartyTheme';
 import { MapPin, Users, ShieldCheck, CheckCircle2, ArrowRight, Activity } from 'lucide-react';
 
 export const SummaryDashboardModule: React.FC = () => {
@@ -17,6 +18,7 @@ export const SummaryDashboardModule: React.FC = () => {
 
   const isLider = actorRole === 'leader';
   const isSupervisorCandidato = actorRole === 'candidateSupervisor';
+  const { accentColor } = usePartyTheme();
 
   // Líderes visibles según rol
   const todosLideres = actors.filter(a => a.role === 'leader');
@@ -84,7 +86,7 @@ export const SummaryDashboardModule: React.FC = () => {
             <span className="text-xs text-slate-400">/ Meta {totalMeta.toLocaleString()}</span>
           </div>
           <div className="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
-            <div className="h-full bg-emerald-500 rounded-full" style={{ width: `${pctVotantes}%` }} />
+            <div className="h-full rounded-full" style={{ width: `${pctVotantes}%`, backgroundColor: accentColor }} />
           </div>
         </div>
 
@@ -100,7 +102,7 @@ export const SummaryDashboardModule: React.FC = () => {
             <span className="text-xs text-slate-400">mesas ({pctTestigos}%)</span>
           </div>
           <div className="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
-            <div className="h-full bg-emerald-500 rounded-full" style={{ width: `${pctTestigos}%` }} />
+            <div className="h-full rounded-full" style={{ width: `${pctTestigos}%`, backgroundColor: accentColor }} />
           </div>
         </div>
 
@@ -113,7 +115,7 @@ export const SummaryDashboardModule: React.FC = () => {
             <span className="text-2xl font-extrabold text-white font-mono">{misLideres.length}</span>
           </div>
           <div className="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
-            <div className="h-full bg-emerald-500 rounded-full" style={{ width: misLideres.length > 0 ? '70%' : '0%' }} />
+            <div className="h-full rounded-full" style={{ width: misLideres.length > 0 ? '70%' : '0%', backgroundColor: accentColor }} />
           </div>
         </div>
 
@@ -127,7 +129,7 @@ export const SummaryDashboardModule: React.FC = () => {
             <span className="text-xs text-slate-400">(Día D)</span>
           </div>
           <div className="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
-            <div className="h-full bg-emerald-500 rounded-full" style={{ width: `${pctVotaron}%` }} />
+            <div className="h-full rounded-full" style={{ width: `${pctVotaron}%`, backgroundColor: accentColor }} />
           </div>
         </div>
       </div>

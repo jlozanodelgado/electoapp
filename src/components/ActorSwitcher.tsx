@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useSecurityStore } from '../store/securityStore';
 import { useElectoralStore } from '../store/electoralStore';
+import { usePartyTheme } from '../hooks/usePartyTheme';
 import { UserPlus, ShieldCheck, Flag, User, Users, Building, Plus, ChevronDown } from 'lucide-react';
 import { CreateUserModal } from './modals/CreateUserModal';
 import { NewPartidoModal } from './modals/NewPartidoModal';
@@ -31,6 +32,7 @@ export const ActorSwitcher: React.FC = () => {
   const [isCreateUserOpen, setIsCreateUserOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+  const { accentColor } = usePartyTheme();
 
   const activeActor = currentActor();
   const isSupervisorTotal = actorRole === 'totalSupervisor';
@@ -76,10 +78,11 @@ export const ActorSwitcher: React.FC = () => {
           <div className="relative" ref={menuRef}>
             <button
               onClick={() => setMenuOpen(prev => !prev)}
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-xs font-bold rounded-xl transition-all whitespace-nowrap"
+              style={{ backgroundColor: accentColor, borderColor: accentColor }}
+              className="flex items-center gap-1.5 px-3 py-1.5 text-white text-xs font-bold rounded-xl transition-all whitespace-nowrap hover:opacity-90 border"
               title="Abrir menú de creación"
             >
-              <Plus className="w-3.5 h-3.5 text-emerald-400" />
+              <Plus className="w-3.5 h-3.5" />
               <span>Crear</span>
               <ChevronDown className={`w-3.5 h-3.5 transition-transform ${menuOpen ? 'rotate-180' : ''}`} />
             </button>

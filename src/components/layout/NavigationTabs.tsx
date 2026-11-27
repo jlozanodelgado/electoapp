@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useElectoralStore, ModuloActivo } from '../../store/electoralStore';
+import { usePartyTheme } from '../../hooks/usePartyTheme';
 import {
   Home,
   Map,
@@ -24,6 +25,7 @@ interface NavItem {
 
 export const NavigationTabs: React.FC = () => {
   const { moduloActivo, setModuloActivo, actorRole } = useElectoralStore();
+  const { accentColor } = usePartyTheme();
   const [moreOpen, setMoreOpen] = useState(false);
   const moreRef = useRef<HTMLDivElement>(null);
 
@@ -101,9 +103,10 @@ export const NavigationTabs: React.FC = () => {
             <button
               key={item.id}
               onClick={() => setModuloActivo(item.id)}
+              style={active ? { backgroundColor: accentColor, color: '#ffffff' } : undefined}
               className={`flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all whitespace-nowrap ${
                 active
-                  ? 'bg-emerald-500 text-slate-950 shadow-md shadow-emerald-950/50'
+                  ? 'shadow-md'
                   : 'text-slate-400 hover:text-slate-100 hover:bg-slate-800/70'
               }`}
             >
@@ -164,8 +167,9 @@ export const NavigationTabs: React.FC = () => {
                 setModuloActivo(item.id);
                 setMoreOpen(false);
               }}
+              style={active ? { color: accentColor } : undefined}
               className={`flex flex-col items-center justify-center gap-1 flex-1 py-1.5 rounded-xl transition-colors ${
-                active ? 'text-emerald-400' : 'text-slate-400 hover:text-slate-200'
+                active ? 'font-bold' : 'text-slate-400 hover:text-slate-200'
               }`}
             >
               {item.icon}

@@ -21,6 +21,7 @@ import { Toast, CuadranteTactico, TipoBasemap } from '../types/tactical';
 import { isPointInPolygon } from '../utils/geoUtils';
 import { SupabaseService } from '../services/supabaseService';
 import { supabaseMock } from '../services/supabaseMock';
+import { supabase } from '../services/supabaseClient';
 
 export type ModuloActivo = 'resumen' | 'mapa' | 'campana' | 'candidatos' | 'preparacion' | 'dia_d' | 'ejecutivo' | 'territorio' | 'admin' | 'testigo_mobile' | 'coordinador_puesto' | 'admin_candidato';
 
@@ -248,16 +249,43 @@ export const useElectoralStore = create<ElectoralState>((set, get) => ({
       // ignore storage quota errors
     }
     set({ tarjetonConfigs: nuevos });
+    if (supabase) {
+      supabase
+        .from('tarjeton_configs')
+        .upsert({
+          id: config.id,
+          tipo_eleccion: config.tipoEleccion,
+          territorio_id: config.territorioId,
+          partido_id: config.partidoId,
+          habilitado: config.habilitado,
+          es_lista_cerrada: config.esListaCerrada,
+          numeros: config.numeros,
+          updated_at: new Date().toISOString(),
+        })
+        .then(({ error }) => {
+          if (error) console.warn('Error guardando tarjeton_configs en Supabase:', error);
+        });
+    }
   },
 
   setCurulesMunicipio: (municipioId, curules) => {
-    const nuevos = { ...get().curulesMunicipio, [municipioId]: Math.max(1, curules) };
+    const val = Math.max(1, curules);
+    const nuevos = { ...get().curulesMunicipio, [municipioId]: val };
     try {
       localStorage.setItem('electoapp_curules_municipio_v1', JSON.stringify(nuevos));
     } catch {
       // ignore storage quota errors
     }
     set({ curulesMunicipio: nuevos });
+    if (supabase) {
+      supabase
+        .from('municipios')
+        .update({ curules: val })
+        .eq('id', municipioId)
+        .then(({ error }) => {
+          if (error) console.warn('Error actualizando curules en Supabase:', error);
+        });
+    }
   },
 
   isNewWitnessOpen: false,
@@ -508,6 +536,30 @@ export const useElectoralStore = create<ElectoralState>((set, get) => ({
 
   // Carga inicial de datos jerárquicos
   loadHierarchicalData: async () => {
+    if (supabase) {
+      supabase
+        .from('tarjeton_configs')
+        .select('*')
+        .then(({ data, error }) => {
+          if (!error && data) {
+            const mapped: ConfiguracionTarjetonPartido[] = data.map((row: any) => ({
+              id: row.id,
+              tipoEleccion: row.tipo_eleccion,
+              territorioId: row.territorio_id,
+              partidoId: row.partido_id,
+              habilitado: Boolean(row.habilitado),
+              esListaCerrada: Boolean(row.es_lista_cerrada),
+              numeros: Array.isArray(row.numeros) ? row.numeros : [],
+            }));
+            try {
+              localStorage.setItem('electoapp_tarjeton_configs_v1', JSON.stringify(mapped));
+            } catch {
+              // ignore
+            }
+            set({ tarjetonConfigs: mapped });
+          }
+        });
+    }
     const [partidos, candidatos, departamentos, municipios, zonas, actors, puestos, testigos, votantes, actas, alertas] = await Promise.all([
       SupabaseService.getPartidos(),
       SupabaseService.getCandidatos(),

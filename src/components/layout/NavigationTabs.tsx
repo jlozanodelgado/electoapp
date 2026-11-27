@@ -96,7 +96,7 @@ export const NavigationTabs: React.FC = () => {
   return (
     <>
       {/* ESCRITORIO: Fila de pestañas horizontales tipo píldora */}
-      <nav className="hidden md:flex items-center gap-1.5 px-4 py-2 bg-[#0b1120] border-b border-slate-800/80 overflow-x-auto shrink-0">
+      <nav className="hidden md:flex flex-wrap items-center gap-1.5 px-4 py-2 bg-[#0b1120] border-b border-slate-800/80 relative z-40 shrink-0">
         {desktopPrimary.map(item => {
           const active = moduloActivo === item.id;
           return (
@@ -131,7 +131,7 @@ export const NavigationTabs: React.FC = () => {
             </button>
 
             {moreOpen && (
-              <div className="absolute left-0 mt-2 w-52 bg-slate-900 border border-slate-700/80 rounded-xl shadow-2xl py-1.5 z-50">
+              <div className="absolute left-0 mt-2 w-52 bg-slate-900 border border-slate-700/80 rounded-xl shadow-2xl py-1.5 z-[2000]">
                 {desktopSecondary.map(item => {
                   const active = moduloActivo === item.id;
                   return (
@@ -195,7 +195,7 @@ export const NavigationTabs: React.FC = () => {
             </button>
 
             {moreOpen && (
-              <div className="fixed bottom-18 right-3 left-3 bg-slate-900 border border-slate-700/80 rounded-2xl shadow-2xl p-2 grid grid-cols-2 gap-1.5 z-50">
+              <div className="fixed bottom-20 right-3 left-3 bg-slate-900 border border-slate-700/80 rounded-2xl shadow-2xl p-2 grid grid-cols-2 gap-1.5 z-[2000]">
                 {mobileSecondary.map(item => {
                   const active = moduloActivo === item.id;
                   return (

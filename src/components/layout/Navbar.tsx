@@ -49,16 +49,11 @@ export const Navbar: React.FC = () => {
       {/* Brand, Party Badge & Territorial Selector */}
       <div className="flex items-center gap-3 min-w-0">
         <div className="hidden sm:flex items-center gap-2 shrink-0">
-          <div
-            style={hasPartyTheme ? { background: accentColor, borderColor: accentColor } : undefined}
-            className={`w-8 h-8 rounded-lg flex items-center justify-center shadow-md border ${
-              hasPartyTheme
-                ? 'text-white'
-                : 'bg-gradient-to-tr from-emerald-600 via-teal-500 to-cyan-400 border-emerald-400/40 text-slate-950'
-            }`}
-          >
-            <Vote className="w-4 h-4 font-black" />
-          </div>
+          <img
+            src="/logo-electoapp.png"
+            alt="ElectoApp"
+            className="w-8 h-8 rounded-lg object-cover border border-slate-700/80 shadow-md"
+          />
           <div className="hidden lg:block">
             <div className="flex items-center gap-1">
               <span className="font-extrabold text-sm tracking-tight bg-gradient-to-r from-white via-slate-200 to-slate-400 bg-clip-text text-transparent">

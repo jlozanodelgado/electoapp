@@ -54,8 +54,15 @@ export const App: React.FC = () => {
   return (
     <div className="flex flex-col h-screen w-screen overflow-hidden bg-[#0b1120] text-slate-100 select-none">
       {!currentActor ? (
-        <div className="max-w-sm mx-auto mt-20 space-y-6 p-4 w-full">
-          <h2 className="text-xl font-bold text-center">Acceso a ElectoApp</h2>
+        <div className="max-w-sm mx-auto mt-14 space-y-5 p-4 w-full">
+          <div className="flex flex-col items-center gap-2">
+            <img
+              src="/logo-electoapp.png"
+              alt="ElectoApp"
+              className="w-36 h-36 object-contain rounded-2xl shadow-xl"
+            />
+            <h2 className="text-lg font-bold text-center text-slate-200">Acceso a ElectoApp</h2>
+          </div>
           <LoginForm />
         </div>
       ) : (

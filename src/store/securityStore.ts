@@ -78,6 +78,7 @@ interface SecurityState {
   // Authentication & Actor creation
   login: (email: string, password: string) => Promise<User | null>;
   registerUser: (data: RegisterUserData) => Promise<{ user?: User; actor: Actor }>;
+  resetPasswordForEmail: (email: string) => Promise<void>;
   // Actor vinculado al usuario de Supabase Auth
   getCurrentActorId: () => Promise<string | null>;
   // Export all data as JSON string (async)
@@ -318,6 +319,14 @@ export const useSecurityStore = create<SecurityState>((set, get) => ({
       user: createdAuthUser,
       actor: createdActor,
     };
+  },
+  resetPasswordForEmail: async (email: string) => {
+    const { error } = await getSupabase().auth.resetPasswordForEmail(email.trim(), {
+      redirectTo: typeof window !== 'undefined' ? window.location.origin : undefined,
+    });
+    if (error) {
+      throw new Error(error.message || 'No se pudo enviar el correo de recuperación.');
+    }
   },
   // Obtiene el id del actor vinculado al usuario de Supabase Auth actualmente logueado
   getCurrentActorId: async () => {

@@ -63,6 +63,27 @@ export const AdminPanelModule: React.FC = () => {
   const setIsNewVoterOpen = useElectoralStore(s => s.setIsNewVoterOpen);
   const openEditPartido = useElectoralStore(s => s.openEditPartido);
   const openEditCandidato = useElectoralStore(s => s.openEditCandidato);
+  const resetPasswordForEmail = useSecurityStore(s => s.resetPasswordForEmail);
+
+  const [resetEmail, setResetEmail] = useState('');
+  const [resetStatus, setResetStatus] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+  const [resetLoading, setResetLoading] = useState(false);
+
+  const handleResetPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!resetEmail.trim()) return;
+    setResetLoading(true);
+    setResetStatus(null);
+    try {
+      await resetPasswordForEmail(resetEmail);
+      setResetStatus({ type: 'ok', text: `Correo de recuperación enviado a ${resetEmail}.` });
+      setResetEmail('');
+    } catch (err: any) {
+      setResetStatus({ type: 'err', text: err.message || 'No se pudo enviar el correo.' });
+    } finally {
+      setResetLoading(false);
+    }
+  };
   const setEditingActor = useElectoralStore(s => s.setEditingActor);
   const openEditTestigo = useElectoralStore(s => s.openEditTestigo);
   const openEditVoter = useElectoralStore(s => s.openEditVoter);
@@ -188,6 +209,29 @@ export const AdminPanelModule: React.FC = () => {
           className="w-full bg-slate-900 border border-slate-800 rounded-lg pl-9 pr-3 py-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-500"
         />
       </div>
+
+      {/* Restaurar Contraseña de Usuario */}
+      <form onSubmit={handleResetPassword} className="bg-slate-900/90 border border-slate-800 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center gap-2.5">
+        <span className="text-xs font-semibold text-slate-300 whitespace-nowrap">
+          Restaurar contraseña:
+        </span>
+        <input
+          type="email"
+          required
+          value={resetEmail}
+          onChange={e => setResetEmail(e.target.value)}
+          placeholder="correo@usuario.com"
+          className="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-500"
+        />
+        <Button type="submit" size="sm" variant="outline" disabled={resetLoading}>
+          {resetLoading ? 'Enviando...' : 'Enviar enlace'}
+        </Button>
+        {resetStatus && (
+          <span className={`text-xs font-medium ${resetStatus.type === 'ok' ? 'text-emerald-400' : 'text-rose-400'}`}>
+            {resetStatus.text}
+          </span>
+        )}
+      </form>
 
       {/* Contenido */}
       {tab === 'partidos' && (

@@ -27,6 +27,7 @@ export const TarjetonConfigPanel: React.FC = () => {
   const esLista = tipoEleccion === 'concejo' || tipoEleccion === 'asamblea';
   const territorioId = esMunicipal ? municipioId : departamentoId;
 
+  const munsFiltrados = muns.filter(m => m.departamentoId === departamentoId);
   const munActual = muns.find(m => m.id === municipioId);
   const depActual = deps.find(d => d.id === departamentoId);
   const totalCurules = esMunicipal
@@ -55,7 +56,7 @@ export const TarjetonConfigPanel: React.FC = () => {
     >
       <div className="space-y-4">
         {/* Controles superiores */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 bg-slate-950/60 p-3 rounded-xl border border-slate-800">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-3 bg-slate-950/60 p-3 rounded-xl border border-slate-800">
           <div>
             <label className="block text-[11px] font-semibold text-slate-400 mb-1">Tipo de Elección</label>
             <select
@@ -71,31 +72,37 @@ export const TarjetonConfigPanel: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-[11px] font-semibold text-slate-400 mb-1">
-              {esMunicipal ? 'Municipio' : 'Departamento'}
-            </label>
-            {esMunicipal ? (
+            <label className="block text-[11px] font-semibold text-slate-400 mb-1">Departamento</label>
+            <select
+              value={departamentoId}
+              onChange={(e) => {
+                const dep = e.target.value;
+                setDepartamentoId(dep);
+                const firstMun = muns.find(m => m.departamentoId === dep);
+                if (firstMun) setMunicipioId(firstMun.id);
+              }}
+              className="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white"
+            >
+              {deps.map(d => (
+                <option key={d.id} value={d.id}>{d.nombre}</option>
+              ))}
+            </select>
+          </div>
+
+          {esMunicipal && (
+            <div>
+              <label className="block text-[11px] font-semibold text-slate-400 mb-1">Municipio</label>
               <select
                 value={municipioId}
                 onChange={(e) => setMunicipioId(e.target.value)}
                 className="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white"
               >
-                {muns.map(m => (
+                {munsFiltrados.map(m => (
                   <option key={m.id} value={m.id}>{m.nombre}</option>
                 ))}
               </select>
-            ) : (
-              <select
-                value={departamentoId}
-                onChange={(e) => setDepartamentoId(e.target.value)}
-                className="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white"
-              >
-                {deps.map(d => (
-                  <option key={d.id} value={d.id}>{d.nombre}</option>
-                ))}
-              </select>
-            )}
-          </div>
+            </div>
+          )}
 
           {esLista && esMunicipal && (
             <div>

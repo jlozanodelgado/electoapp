@@ -303,7 +303,7 @@ export const CampaignCommandModule: React.FC = () => {
                 variant="outline"
                 size="sm"
                 icon={<Download className="w-3.5 h-3.5" />}
-                onClick={() => ExportService.exportTestigosToCSV(testigos)}
+                onClick={() => ExportService.exportTestigosToCSV(testigosConAcceso)}
               >
                 CSV
               </Button>
@@ -616,7 +616,7 @@ export const CampaignCommandModule: React.FC = () => {
                 variant="outline"
                 size="sm"
                 icon={<Download className="w-3.5 h-3.5" />}
-                onClick={() => ExportService.exportVotantesToCSV(votantes)}
+                onClick={() => ExportService.exportVotantesToCSV(votantesConAcceso)}
               >
                 CSV
               </Button>

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useElectoralStore } from '../../store/electoralStore';
 import { ElectoralMap } from '../map/ElectoralMap';
 import { MapControls } from '../map/MapControls';
@@ -12,7 +12,9 @@ import {
   AlertCircle,
   MapPin,
   CheckCircle2,
-  PieChart
+  PieChart,
+  BarChart2,
+  X
 } from 'lucide-react';
 import { ResponsiveContainer, PieChart as RechartsPie, Pie, Cell, Tooltip } from 'recharts';
 
@@ -25,6 +27,8 @@ export const MapViewerModule: React.FC = () => {
     testigos, 
     setSelectedPuestoId 
   } = useElectoralStore();
+
+  const [mobilePanelOpen, setMobilePanelOpen] = useState(false);
 
   // Filtrar puestos del territorio actual
   let puestosTerritorio = puestos;
@@ -76,25 +80,45 @@ export const MapViewerModule: React.FC = () => {
       <div className="flex-1 relative h-full">
         <MapControls />
         <ElectoralMap />
+
+        {/* Botón flotante en celular para abrir Analítica Contextual */}
+        {!selectedPuestoId && !mobilePanelOpen && (
+          <button
+            onClick={() => setMobilePanelOpen(true)}
+            className="lg:hidden fixed bottom-20 right-4 z-[1000] flex items-center gap-2 px-3.5 py-2.5 rounded-full bg-slate-900/95 border border-emerald-500/50 text-emerald-300 text-xs font-bold shadow-2xl backdrop-blur-md"
+          >
+            <BarChart2 className="w-4 h-4 text-emerald-400" />
+            <span>Analítica</span>
+          </button>
+        )}
       </div>
 
       {/* 35% Drawer Contextual: Puesto específico seleccionado O Resumen Territorial */}
       {selectedPuestoId ? (
         <PuestoDrawer />
       ) : (
-        <aside className="w-full lg:w-[420px] bg-slate-950/98 backdrop-blur-xl border-l border-slate-800/80 h-full flex flex-col z-[1001] shadow-2xl overflow-y-auto p-4 space-y-4 select-none">
+        <aside className={`${mobilePanelOpen ? 'flex fixed inset-0 z-[1001]' : 'hidden lg:flex'} w-full lg:w-[420px] bg-slate-950/98 backdrop-blur-xl border-l border-slate-800/80 h-full flex-col z-[1001] shadow-2xl overflow-y-auto p-4 pb-24 lg:pb-4 space-y-4 select-none`}>
           {/* Header Territorial */}
-          <div className="border-b border-slate-800/80 pb-3">
-            <span className="text-[10px] font-bold text-emerald-400 uppercase tracking-widest px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/20">
-              Analítica Contextual
-            </span>
-            <h2 className="text-lg font-bold text-white mt-1.5 flex items-center gap-2">
-              <MapPin className="w-4 h-4 text-emerald-400 shrink-0" />
-              <span>{nombreTerritorio}</span>
-            </h2>
-            <p className="text-xs text-slate-400 mt-0.5">
-              Haz clic en cualquier puesto de votación en el mapa para inspeccionar sus micro-datos.
-            </p>
+          <div className="border-b border-slate-800/80 pb-3 flex items-start justify-between gap-2">
+            <div>
+              <span className="text-[10px] font-bold text-emerald-400 uppercase tracking-widest px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/20">
+                Analítica Contextual
+              </span>
+              <h2 className="text-lg font-bold text-white mt-1.5 flex items-center gap-2">
+                <MapPin className="w-4 h-4 text-emerald-400 shrink-0" />
+                <span>{nombreTerritorio}</span>
+              </h2>
+              <p className="text-xs text-slate-400 mt-0.5">
+                Haz clic en cualquier puesto de votación en el mapa para inspeccionar sus micro-datos.
+              </p>
+            </div>
+            <button
+              onClick={() => setMobilePanelOpen(false)}
+              className="lg:hidden p-1.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-400 hover:text-white shrink-0"
+              title="Volver al mapa"
+            >
+              <X className="w-4 h-4" />
+            </button>
           </div>
 
           {/* Tarjetas KPI del Territorio */}

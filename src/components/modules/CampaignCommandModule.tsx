@@ -39,6 +39,8 @@ export const CampaignCommandModule: React.FC = () => {
     actorId,
     actorRole,
     updateTestigoEstado,
+    updateTestigo,
+    updateVotante,
     toggleVotanteYaVoto,
     setIsNewWitnessOpen,
     setIsNewVoterOpen,
@@ -347,6 +349,40 @@ export const CampaignCommandModule: React.FC = () => {
                     <option value="ausente">Ausente</option>
                   </select>
                 </div>
+                <div className="flex flex-wrap gap-1.5 pt-2 border-t border-slate-800/80">
+                  <button
+                    onClick={() => updateTestigo(t.id, { necesitaTransporte: !t.necesitaTransporte })}
+                    className={`px-2 py-1 rounded-lg text-[11px] font-semibold border transition-colors ${
+                      t.necesitaTransporte ? 'bg-amber-500/20 border-amber-500/50 text-amber-300' : 'bg-slate-950 border-slate-800 text-slate-400'
+                    }`}
+                  >
+                    🚗 Transp.
+                  </button>
+                  <button
+                    onClick={() => updateTestigo(t.id, { desayuno: !t.desayuno })}
+                    className={`px-2 py-1 rounded-lg text-[11px] font-semibold border transition-colors ${
+                      t.desayuno ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300' : 'bg-slate-950 border-slate-800 text-slate-400'
+                    }`}
+                  >
+                    ☕ Desayuno
+                  </button>
+                  <button
+                    onClick={() => updateTestigo(t.id, { almuerzo: !t.almuerzo })}
+                    className={`px-2 py-1 rounded-lg text-[11px] font-semibold border transition-colors ${
+                      t.almuerzo ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300' : 'bg-slate-950 border-slate-800 text-slate-400'
+                    }`}
+                  >
+                    🍽️ Almuerzo
+                  </button>
+                  <button
+                    onClick={() => updateTestigo(t.id, { refrigerio: !t.refrigerio })}
+                    className={`px-2 py-1 rounded-lg text-[11px] font-semibold border transition-colors ${
+                      t.refrigerio ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300' : 'bg-slate-950 border-slate-800 text-slate-400'
+                    }`}
+                  >
+                    🥪 Refrigerio
+                  </button>
+                </div>
               </div>
             ))}
           </div>
@@ -362,6 +398,7 @@ export const CampaignCommandModule: React.FC = () => {
                     <th className="p-3 text-center">Mesa</th>
                     <th className="p-3">Rol</th>
                     <th className="p-3">Estado</th>
+                    <th className="p-3">Logística (Transp. / Alimentación)</th>
                     <th className="p-3 text-center">Candidato</th>
                     <th className="p-3 text-right">Acciones Rápidas</th>
                   </tr>
@@ -405,6 +442,46 @@ export const CampaignCommandModule: React.FC = () => {
                             <option value="pendiente">Pendiente</option>
                             <option value="ausente">Ausente</option>
                           </select>
+                        </td>
+                        <td className="p-3">
+                          <div className="flex flex-wrap gap-1">
+                            <button
+                              onClick={() => updateTestigo(t.id, { necesitaTransporte: !t.necesitaTransporte })}
+                              className={`px-1.5 py-0.5 rounded text-[10px] font-semibold border transition-colors ${
+                                t.necesitaTransporte ? 'bg-amber-500/20 border-amber-500/50 text-amber-300' : 'bg-slate-950 border-slate-800 text-slate-500 hover:text-slate-300'
+                              }`}
+                              title="Requiere transporte"
+                            >
+                              🚗 Transp.
+                            </button>
+                            <button
+                              onClick={() => updateTestigo(t.id, { desayuno: !t.desayuno })}
+                              className={`px-1.5 py-0.5 rounded text-[10px] font-semibold border transition-colors ${
+                                t.desayuno ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300' : 'bg-slate-950 border-slate-800 text-slate-500 hover:text-slate-300'
+                              }`}
+                              title="Desayuno entregado"
+                            >
+                              ☕ Des.
+                            </button>
+                            <button
+                              onClick={() => updateTestigo(t.id, { almuerzo: !t.almuerzo })}
+                              className={`px-1.5 py-0.5 rounded text-[10px] font-semibold border transition-colors ${
+                                t.almuerzo ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300' : 'bg-slate-950 border-slate-800 text-slate-500 hover:text-slate-300'
+                              }`}
+                              title="Almuerzo entregado"
+                            >
+                              🍽️ Alm.
+                            </button>
+                            <button
+                              onClick={() => updateTestigo(t.id, { refrigerio: !t.refrigerio })}
+                              className={`px-1.5 py-0.5 rounded text-[10px] font-semibold border transition-colors ${
+                                t.refrigerio ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300' : 'bg-slate-950 border-slate-800 text-slate-500 hover:text-slate-300'
+                              }`}
+                              title="Refrigerio entregado"
+                            >
+                              🥪 Ref.
+                            </button>
+                          </div>
                         </td>
                         <td className="p-3">
                           {candidato ? (
@@ -574,17 +651,30 @@ export const CampaignCommandModule: React.FC = () => {
                     {v.intencionVoto === 'indeciso' && <Badge variant="amber">INDECISO</Badge>}
                     {v.intencionVoto === 'opositor' && <Badge variant="red">OPOSITOR</Badge>}
                   </div>
-                  <button
-                    onClick={() => toggleVotanteYaVoto(v.id)}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold border transition-all ${
-                      v.yaVoto
-                        ? 'bg-emerald-500/20 border-emerald-500 text-emerald-300'
-                        : 'bg-slate-800/80 border-slate-700 text-slate-400'
-                    }`}
-                  >
-                    <Check className={`w-3.5 h-3.5 ${v.yaVoto ? 'text-emerald-400' : 'text-slate-600'}`} />
-                    {v.yaVoto ? 'VOTÓ' : 'PENDIENTE'}
-                  </button>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      onClick={() => updateVotante(v.id, { necesitaTransporte: !v.necesitaTransporte })}
+                      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold border transition-all ${
+                        v.necesitaTransporte
+                          ? 'bg-amber-500/20 border-amber-500/50 text-amber-300'
+                          : 'bg-slate-950 border-slate-800 text-slate-400'
+                      }`}
+                    >
+                      <Car className="w-3.5 h-3.5" />
+                      {v.necesitaTransporte ? 'Transp.' : 'Sin transp.'}
+                    </button>
+                    <button
+                      onClick={() => toggleVotanteYaVoto(v.id)}
+                      className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold border transition-all ${
+                        v.yaVoto
+                          ? 'bg-emerald-500/20 border-emerald-500 text-emerald-300'
+                          : 'bg-slate-800/80 border-slate-700 text-slate-400'
+                      }`}
+                    >
+                      <Check className={`w-3.5 h-3.5 ${v.yaVoto ? 'text-emerald-400' : 'text-slate-600'}`} />
+                      {v.yaVoto ? 'VOTÓ' : 'PENDIENTE'}
+                    </button>
+                  </div>
                 </div>
               </div>
             ))}
@@ -630,13 +720,17 @@ export const CampaignCommandModule: React.FC = () => {
                           {v.intencionVoto === 'opositor' && <Badge variant="red">OPOSITOR</Badge>}
                         </td>
                         <td className="p-3 text-center">
-                          {v.necesitaTransporte ? (
-                            <span className="inline-flex items-center gap-1 text-[11px] text-amber-400 bg-amber-500/10 border border-amber-500/30 px-2 py-0.5 rounded-full font-semibold">
-                              <Car className="w-3 h-3" /> Requiere
-                            </span>
-                          ) : (
-                            <span className="text-slate-500 text-[11px]">No</span>
-                          )}
+                          <button
+                            onClick={() => updateVotante(v.id, { necesitaTransporte: !v.necesitaTransporte })}
+                            className={`inline-flex items-center gap-1 text-[11px] px-2.5 py-1 rounded-full font-semibold border transition-colors ${
+                              v.necesitaTransporte
+                                ? 'text-amber-300 bg-amber-500/15 border-amber-500/40 hover:bg-amber-500/25'
+                                : 'text-slate-400 bg-slate-950 border-slate-800 hover:text-slate-200'
+                            }`}
+                            title="Clic para activar/desactivar transporte"
+                          >
+                            <Car className="w-3 h-3" /> {v.necesitaTransporte ? 'Requiere' : 'No'}
+                          </button>
                         </td>
                         <td className="p-3 text-center">
                           <button

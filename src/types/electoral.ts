@@ -139,6 +139,10 @@ export interface TestigoElectoral {
   estado: EstadoTestigo;
   horaLlegada?: string;
   leaderId?: string; // amarrado a un líder
+  necesitaTransporte?: boolean;
+  desayuno?: boolean;
+  almuerzo?: boolean;
+  refrigerio?: boolean;
 }
 
 export interface VotanteCRM {

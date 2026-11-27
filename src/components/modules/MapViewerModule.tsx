@@ -71,7 +71,7 @@ export const MapViewerModule: React.FC = () => {
   const nombreTerritorio = munActual ? munActual.nombre : depActual ? depActual.nombre : 'República de Colombia (Nacional)';
 
   return (
-    <div className="relative w-full h-[calc(100vh-4rem)] flex overflow-hidden">
+    <div className="relative w-full h-full flex overflow-hidden">
       {/* 65% Área Central: Mapa GIS Interactivo */}
       <div className="flex-1 relative h-full">
         <MapControls />

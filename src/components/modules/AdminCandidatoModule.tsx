@@ -82,7 +82,7 @@ export const AdminCandidatoModule: React.FC = () => {
   }
 
   return (
-    <div className="h-[calc(100vh-4rem)] overflow-y-auto p-6 space-y-6 select-none bg-slate-950">
+    <div className="h-full overflow-y-auto p-6 space-y-6 select-none bg-slate-950">
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-4">
         <div className="flex items-center gap-4">

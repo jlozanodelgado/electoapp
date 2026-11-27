@@ -118,7 +118,7 @@ export const CampaignCommandModule: React.FC = () => {
   });
 
   return (
-    <div className="h-[calc(100vh-4rem)] overflow-y-auto p-6 space-y-6 select-none bg-slate-950">
+    <div className="h-full overflow-y-auto p-4 md:p-6 pb-24 md:pb-6 space-y-6 select-none bg-[#0b1120]">
       {/* Top Header & Tab Switcher */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-4">
         <div>
@@ -308,8 +308,51 @@ export const CampaignCommandModule: React.FC = () => {
             </div>
           </div>
 
-          {/* Tabla de Testigos */}
-          <div className="bg-slate-900/90 border border-slate-800 rounded-xl overflow-hidden shadow-xl">
+          {/* Vista móvil en tarjetas (Testigos) */}
+          <div className="md:hidden space-y-3">
+            {testigosFiltrados.map((t) => (
+              <div key={t.id} className="bg-[#111827] border border-slate-800 rounded-2xl p-4 space-y-3">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="font-bold text-sm text-white truncate">{t.nombre}</p>
+                    <p className="text-xs text-slate-400 truncate">
+                      {t.puestoNombre} · Mesa #{t.mesaNumero}
+                    </p>
+                  </div>
+                  <a
+                    href={`https://wa.me/${t.telefono.replace(/[^0-9]/g, '')}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="p-2 rounded-full bg-emerald-500 text-slate-950 shrink-0"
+                    title="Enviar WhatsApp"
+                  >
+                    <MessageSquare className="w-4 h-4" />
+                  </a>
+                </div>
+                <div className="flex items-center justify-between gap-2 pt-1">
+                  <Badge variant="blue" size="sm">
+                    {t.rol.replace('_', ' ').toUpperCase()}
+                  </Badge>
+                  <select
+                    value={t.estado}
+                    onChange={(e) => updateTestigoEstado(t.id, e.target.value as any)}
+                    className={`text-xs font-semibold rounded-lg px-2.5 py-1 border bg-slate-950 focus:outline-none ${
+                      t.estado === 'confirmado' ? 'border-emerald-500/50 text-emerald-400' :
+                      t.estado === 'pendiente' ? 'border-amber-500/50 text-amber-400' :
+                      'border-rose-500/50 text-rose-400'
+                    }`}
+                  >
+                    <option value="confirmado">Confirmado</option>
+                    <option value="pendiente">Pendiente</option>
+                    <option value="ausente">Ausente</option>
+                  </select>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Tabla de Testigos (Escritorio) */}
+          <div className="hidden md:block bg-slate-900/90 border border-slate-800 rounded-xl overflow-hidden shadow-xl">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs text-slate-300">
                 <thead className="bg-slate-950/80 text-slate-400 uppercase font-mono text-[11px] border-b border-slate-800">
@@ -503,8 +546,52 @@ export const CampaignCommandModule: React.FC = () => {
             </div>
           </div>
 
-          {/* Tabla de Votantes CRM */}
-          <div className="bg-slate-900/90 border border-slate-800 rounded-xl overflow-hidden shadow-xl">
+          {/* Vista móvil en tarjetas (Votantes CRM) */}
+          <div className="md:hidden space-y-3">
+            {votantesFiltrados.map((v) => (
+              <div key={v.id} className="bg-[#111827] border border-slate-800 rounded-2xl p-4 space-y-3">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="font-bold text-sm text-white truncate">{v.nombre}</p>
+                    <p className="text-xs text-slate-400 truncate">
+                      {v.barrio} · Líder: {v.liderAsignado}
+                    </p>
+                  </div>
+                  <a
+                    href={`https://wa.me/${v.telefono.replace(/[^0-9]/g, '')}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="p-2 rounded-full bg-emerald-500 text-slate-950 shrink-0"
+                    title="Enviar WhatsApp"
+                  >
+                    <MessageSquare className="w-4 h-4" />
+                  </a>
+                </div>
+                <div className="flex items-center justify-between gap-2 pt-1">
+                  <div>
+                    {v.intencionVoto === 'voto_duro' && <Badge variant="emerald">VOTO DURO</Badge>}
+                    {v.intencionVoto === 'voto_blando' && <Badge variant="blue">VOTO BLANDO</Badge>}
+                    {v.intencionVoto === 'indeciso' && <Badge variant="amber">INDECISO</Badge>}
+                    {v.intencionVoto === 'opositor' && <Badge variant="red">OPOSITOR</Badge>}
+                  </div>
+                  <button
+                    onClick={() => toggleVotanteYaVoto(v.id)}
+                    className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold border transition-all ${
+                      v.yaVoto
+                        ? 'bg-emerald-500/20 border-emerald-500 text-emerald-300'
+                        : 'bg-slate-800/80 border-slate-700 text-slate-400'
+                    }`}
+                  >
+                    <Check className={`w-3.5 h-3.5 ${v.yaVoto ? 'text-emerald-400' : 'text-slate-600'}`} />
+                    {v.yaVoto ? 'VOTÓ' : 'PENDIENTE'}
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Tabla de Votantes CRM (Escritorio) */}
+          <div className="hidden md:block bg-slate-900/90 border border-slate-800 rounded-xl overflow-hidden shadow-xl">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs text-slate-300">
                 <thead className="bg-slate-950/80 text-slate-400 uppercase font-mono text-[11px] border-b border-slate-800">

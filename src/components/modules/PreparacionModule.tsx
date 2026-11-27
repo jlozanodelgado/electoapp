@@ -57,7 +57,7 @@ export const PreparacionModule: React.FC = () => {
   const votantesFiltrados = votantes.filter(v => v.nombre.toLowerCase().includes(q) || v.cedula.toLowerCase().includes(q));
 
   return (
-    <div className="h-[calc(100vh-4rem)] overflow-y-auto p-6 space-y-6 select-none bg-slate-950">
+    <div className="h-full overflow-y-auto p-6 space-y-6 select-none bg-slate-950">
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-4">
         <div>

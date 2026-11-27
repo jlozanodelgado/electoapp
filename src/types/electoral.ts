@@ -215,3 +215,15 @@ export interface FiltrosElectorales {
   radioInfluenciaKm: number | null; // en km para buffer
 }
 
+
+export type TipoEleccion = 'concejo' | 'alcaldia' | 'asamblea' | 'gobernacion';
+
+export interface ConfiguracionTarjetonPartido {
+  id: string;
+  tipoEleccion: TipoEleccion;
+  territorioId: string;
+  partidoId: string;
+  habilitado: boolean;
+  esListaCerrada: boolean;
+  numeros: number[];
+}

@@ -3,6 +3,7 @@ import { useElectoralStore } from '../../store/electoralStore';
 import { useSecurityStore } from '../../store/securityStore';
 import { Card } from '../ui/Card';
 import { Button } from '../ui/Button';
+import { TarjetonConfigPanel } from './TarjetonConfigPanel';
 import { Badge } from '../ui/Badge';
 import { CreateUserModal } from '../modals/CreateUserModal';
 import {
@@ -22,7 +23,7 @@ import {
 import { ImportarMasivoExcel } from '../modules/ImportarMasivoExcel';
 import { ExportarExcelActor } from '../modules/ExportarExcelActor';
 
-type AdminTab = 'partidos' | 'candidatos' | 'actores' | 'usuarios' | 'importar' | 'exportar';
+type AdminTab = 'partidos' | 'candidatos' | 'actores' | 'usuarios' | 'tarjetones' | 'importar' | 'exportar';
 
 const ROLE_LABELS: Record<string, string> = {
   totalSupervisor: 'Supervisor Total',
@@ -148,6 +149,7 @@ export const AdminPanelModule: React.FC = () => {
         { id: 'candidatos', label: 'Candidatos', icon: <Building className="w-4 h-4" />, count: candidatos.length },
         { id: 'actores', label: 'Actores', icon: <Users className="w-4 h-4" />, count: actors.length },
         { id: 'usuarios', label: 'Usuarios Auth', icon: <UserPlus className="w-4 h-4" />, count: actors.length },
+        { id: 'tarjetones', label: 'Tarjetones', icon: <Flag className="w-4 h-4" />, count: 0 },
         { id: 'importar', label: 'Importar Excel', icon: <Upload className="w-4 h-4" />, count: 0 },
         { id: 'exportar', label: 'Exportar Excel', icon: <Download className="w-4 h-4" />, count: 0 },
       ];
@@ -234,6 +236,8 @@ export const AdminPanelModule: React.FC = () => {
       </form>
 
       {/* Contenido */}
+      {tab === 'tarjetones' && <TarjetonConfigPanel />}
+
       {tab === 'partidos' && (
         <Card
           title="Partidos Políticos"

@@ -14,6 +14,8 @@ import {
   Municipio,
   Zona,
   ActaVotoPartido,
+  TipoEleccion,
+  ConfiguracionTarjetonPartido,
 } from '../types/electoral';
 import { Toast, CuadranteTactico, TipoBasemap } from '../types/tactical';
 import { isPointInPolygon } from '../utils/geoUtils';
@@ -168,6 +170,12 @@ interface ElectoralState {
     actas: { insertados: number; errores: string[] };
     alertas: { insertados: number; errores: string[] };
   }>;
+  // Configuración de tarjetones por municipio y tipo de elección
+  tarjetonConfigs: ConfiguracionTarjetonPartido[];
+  curulesMunicipio: Record<string, number>;
+  setTarjetonConfig: (config: ConfiguracionTarjetonPartido) => void;
+  setCurulesMunicipio: (municipioId: string, curules: number) => void;
+
   // Simulación
   toggleSimulacionDiaD: () => void;
   tickSimulacion: () => void;
@@ -211,6 +219,46 @@ export const useElectoralStore = create<ElectoralState>((set, get) => ({
   actas: [],
   alertas: [],
   toasts: [],
+  tarjetonConfigs: (() => {
+    try {
+      const saved = localStorage.getItem('electoapp_tarjeton_configs_v1');
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  })(),
+  curulesMunicipio: (() => {
+    try {
+      const saved = localStorage.getItem('electoapp_curules_municipio_v1');
+      return saved ? JSON.parse(saved) : {};
+    } catch {
+      return {};
+    }
+  })(),
+
+  setTarjetonConfig: (config) => {
+    const actuales = get().tarjetonConfigs;
+    const existe = actuales.some(c => c.id === config.id);
+    const nuevos = existe
+      ? actuales.map(c => (c.id === config.id ? config : c))
+      : [...actuales, config];
+    try {
+      localStorage.setItem('electoapp_tarjeton_configs_v1', JSON.stringify(nuevos));
+    } catch {
+      // ignore storage quota errors
+    }
+    set({ tarjetonConfigs: nuevos });
+  },
+
+  setCurulesMunicipio: (municipioId, curules) => {
+    const nuevos = { ...get().curulesMunicipio, [municipioId]: Math.max(1, curules) };
+    try {
+      localStorage.setItem('electoapp_curules_municipio_v1', JSON.stringify(nuevos));
+    } catch {
+      // ignore storage quota errors
+    }
+    set({ curulesMunicipio: nuevos });
+  },
 
   isNewWitnessOpen: false,
   isNewVoterOpen: false,
